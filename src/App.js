@@ -1,137 +1,65 @@
-import React, { useState } from 'react';
-import './App.css';
-import DoctorList from './components/DoctorList';
-import DoctorForm from './components/DoctorForm';
-import DoctorView from './components/DoctorView';
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/common/ProtectedRoute';
+import Layout from './components/layout/Layout';
+
+// Страницы
+import LoginPage from './pages/auth/LoginPage';
+import DoctorDashboard from './pages/doctor/DoctorDashboard';
+import MySchedule from './pages/doctor/MySchedule';
+import PatientManagement from './pages/doctor/PatientManagement';
+import ReportsPage from './pages/doctor/ReportsPage';
+import RegistrarDashboard from './pages/registrar/RegistrarDashboard';
+import DoctorManagement from './pages/registrar/DoctorManagement';
+import PatientManagementRegistrar from './pages/registrar/PatientManagement';
+import ScheduleManagement from './pages/registrar/ScheduleManagement';
+import ReportGeneration from './pages/registrar/ReportGeneration';
 
 function App() {
-    const [currentView, setCurrentView] = useState('list'); // 'list', 'form', 'view'
-    const [selectedDoctor, setSelectedDoctor] = useState(null);
-    const [editingDoctor, setEditingDoctor] = useState(null);
+  return (
+    <AuthProvider>
+      <Router>
+        <Routes>
+          {/* Публичные маршруты */}
+          <Route path="/login" element={<LoginPage />} />
 
-    const showList = () => {
-        setCurrentView('list');
-        setSelectedDoctor(null);
-        setEditingDoctor(null);
-    };
+          {/* Защищенные маршруты для врача */}
+          <Route path="/doctor" element={
+            <ProtectedRoute allowedRoles={['DOCTOR']}>
+              <Layout>
+                <Routes>
+                  <Route index element={<DoctorDashboard />} />
+                  <Route path="schedule" element={<MySchedule />} />
+                  <Route path="patients" element={<PatientManagement />} />
+                  <Route path="reports" element={<ReportsPage />} />
+                </Routes>
+              </Layout>
+            </ProtectedRoute>
+          } />
 
-    const showAddForm = () => {
-        setCurrentView('form');
-        setEditingDoctor(null);
-    };
+          {/* Защищенные маршруты для регистратора */}
+          <Route path="/registrar" element={
+            <ProtectedRoute allowedRoles={['REGISTRAR']}>
+              <Layout>
+                <Routes>
+                  <Route index element={<RegistrarDashboard />} />
+                  <Route path="doctors" element={<DoctorManagement />} />
+                  <Route path="patients" element={<PatientManagementRegistrar />} />
+                  <Route path="schedules" element={<ScheduleManagement />} />
+                  <Route path="reports" element={<ReportGeneration />} />
+                </Routes>
+              </Layout>
+            </ProtectedRoute>
+          } />
 
-    const showEditForm = (doctor) => {
-        setCurrentView('form');
-        setEditingDoctor(doctor);
-    };
-
-    const showDoctorView = (doctorId) => {
-        setCurrentView('view');
-        setSelectedDoctor(doctorId);
-    };
-
-    const handleSave = () => {
-        showList();
-    };
-
-    const handleCancel = () => {
-        showList();
-    };
-
-    return (
-        <div className="App">
-            <header style={{
-                backgroundColor: '#007bff',
-                color: 'white',
-                padding: '15px 20px',
-                textAlign: 'center',
-                boxShadow: '0 2px 10px rgba(0,0,0,0.1)'
-            }}>
-                <h1 style={{
-                    margin: 0,
-                    fontSize: '1.8rem',
-                    fontWeight: '600'
-                }}>
-                    Система управления поликлиникой
-                </h1>
-            </header>
-
-            <div style={{
-                backgroundColor: 'white',
-                border: '2px solid #4dabf7',
-                borderRadius: '5px',
-                padding: '15px 25px',
-                margin: '10px 20px 0 20px',
-                boxShadow: '0 4px 15px rgba(77, 171, 247, 0.2)',
-                textAlign: 'center'
-            }}>
-                <div style={{
-                    display: 'flex',
-                    justifyContent: 'center',
-                    gap: '15px',
-                    flexWrap: 'wrap'
-                }}>
-                    <button
-                        onClick={showList}
-                        style={{
-                            padding: '10px 20px',
-                            backgroundColor: currentView === 'list' ? '#1971c2' : '#4dabf7',
-                            border: 'none',
-                            color: 'white',
-                            borderRadius: '5px',
-                            cursor: 'pointer',
-                            fontSize: '0.9rem',
-                            fontWeight: '500'
-                        }}
-                    >
-                        Список врачей
-                    </button>
-                    <button
-                        onClick={showAddForm}
-                        style={{
-                            padding: '10px 20px',
-                            backgroundColor: (currentView === 'form' && !editingDoctor) ? '#1971c2' : '#4dabf7',
-                            border: 'none',
-                            color: 'white',
-                            borderRadius: '5px',
-                            cursor: 'pointer',
-                            fontSize: '0.9rem',
-                            fontWeight: '500'
-                        }}
-                    >
-                        Добавить врача
-                    </button>
-                </div>
-            </div>
-
-            <main style={{
-                padding: '10px 20px 20px 20px',
-                minHeight: 'calc(100vh - 180px)'
-            }}>
-                {currentView === 'list' && (
-                    <DoctorList 
-                        onEditDoctor={showEditForm}
-                        onViewDoctor={showDoctorView}
-                    />
-                )}
-
-                {currentView === 'form' && (
-                    <DoctorForm 
-                        doctor={editingDoctor}
-                        onSave={handleSave}
-                        onCancel={handleCancel}
-                    />
-                )}
-
-                {currentView === 'view' && (
-                    <DoctorView 
-                        doctorId={selectedDoctor}
-                        onBack={showList}
-                    />
-                )}
-            </main>
-        </div>
-    );
+          {/* Перенаправление по умолчанию */}
+          <Route path="/" element={<Navigate to="/login" />} />
+          <Route path="*" element={<Navigate to="/login" />} />
+        </Routes>
+      </Router>
+    </AuthProvider>
+  );
 }
 
 export default App;
