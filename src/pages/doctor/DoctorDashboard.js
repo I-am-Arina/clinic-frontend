@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { appointmentApi } from '../../api/appointmentApi';
 import { useAuth } from '../../context/AuthContext';
 import { doctorApi } from '../../api/doctorApi';
 import { scheduleApi } from '../../api/scheduleApi';

@@ -1,12 +1,15 @@
 import axios from 'axios';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080/api';
+// URL для бэкенда
+const API_URL = 'http://localhost:8080/api';
 
+// Создаем экземпляр axios
 const api = axios.create({
   baseURL: API_URL,
   headers: {
     'Content-Type': 'application/json',
   },
+  withCredentials: false, // Должно быть false для CORS
 });
 
 // Интерцептор для добавления токена

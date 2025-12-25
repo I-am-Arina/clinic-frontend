@@ -3,6 +3,7 @@ import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay } from '
 import { ru } from 'date-fns/locale';
 import { scheduleApi } from '../../api/scheduleApi';
 import { doctorApi } from '../../api/doctorApi';
+import { reportApi } from '../../api/reportApi';
 
 const MySchedule = () => {
   const [currentMonth, setCurrentMonth] = useState(new Date());
